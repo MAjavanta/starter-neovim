@@ -21,6 +21,26 @@ opt.softtabstop = 4             -- spaces inserted when pressing TAB
 opt.expandtab = true            -- convert TAB presses to spaces
 opt.smartindent = true          -- auto-indent new lines
 
+-- Filetype-specific indentation
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "html", "css", "javascript", "typescript", "typescriptreact", "javascriptreact" },
+    callback = function()
+        vim.opt_local.tabstop = 2
+        vim.opt_local.shiftwidth = 2
+        vim.opt_local.expandtab = true
+    end,
+})
+
+-- For Python, C, C++: explicitly set to 4 spaces (in case defaults change)
+vim.api.nvim_create_autocmd("FileType", {
+    pattern = { "python", "c", "cpp" },
+    callback = function()
+        vim.opt_local.tabstop = 4
+        vim.opt_local.shiftwidth = 4
+        vim.opt_local.expandtab = true
+    end,
+})
+
 -- UI behavious
 opt.confirm = true              -- asks to save before quitting unsaved buffer
 opt.wrap = false                -- don't wrap text for long lines
