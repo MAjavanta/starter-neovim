@@ -2,7 +2,7 @@ return {
     -- Main Telescope plugin
     {
         "nvim-telescope/telescope.nvim",
-        branch = "0.1.x",
+        version = "*", -- latest release (0.2+ supports newer Neovim)
         cmd = "Telescope",
         dependencies = {
             "nvim-lua/plenary.nvim",

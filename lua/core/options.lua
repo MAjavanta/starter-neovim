@@ -64,7 +64,7 @@ opt.splitbelow = true           -- horizontal splits open to the bottom
 
 -- Folding behaviour (using Treesitter for code-aware folding)
 opt.foldmethod = "expr"         -- use an expression to define folds
-opt.foldexpr = "nvim_treesitter#foldexpr()" -- expression from treesitter to define folds
+opt.foldexpr = "v:lua.vim.treesitter.foldexpr()" -- Neovim's built-in treesitter folding
 opt.foldcolumn = "1"            -- show a column on the left for fold markers
 opt.foldlevelstart = 99         -- start with all folds expanded
 

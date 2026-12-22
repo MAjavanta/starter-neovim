@@ -1,43 +1,49 @@
 return {
-    -- PLUGIN: nvim-treesitter
+    -- PLUGIN: nvim-treesitter (main branch, for Neovim 0.12+)
+    -- Needs the tree-sitter CLI and a C compiler to build parsers.
     {
         "nvim-treesitter/nvim-treesitter",
-        build = ":TSUpdate", -- Make sure parsers stay updated
-        event = { "BufReadPost", "BufNewFile" }, -- Lazy load when opening file
+        branch = "main",
+        lazy = false, -- the main branch does not support lazy-loading
+        build = ":TSUpdate", -- keep parsers updated when the plugin updates
         config = function()
-            require("nvim-treesitter.configs").setup({
+            local ts = require("nvim-treesitter")
 
-                -- Languages to install automatically for parsing
-                ensure_installed = {
-                    "markdown",  "markdown_inline", "python", "lua", "gitignore", "dockerfile",
-                    "json", "yaml", "javascript", "typescript", "tsx", "html", "css",
-                    "c", "cpp", "bash"
-                },
+            -- Languages to install up front (others are installed when you first open them)
+            ts.install({
+                "markdown", "markdown_inline", "python", "lua", "gitignore", "dockerfile",
+                "json", "yaml", "javascript", "typescript", "tsx", "html", "css",
+                "c", "cpp", "bash", "c_sharp", "razor", "xml",
+            })
 
-                -- Install missing parsers automatically
-                auto_install = true,
+            -- Start highlighting and indentation for every file type that has a parser
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("treesitter_start", { clear = true }),
+                callback = function(args)
+                    local lang = vim.treesitter.language.get_lang(args.match)
+                    if not lang then
+                        return
+                    end
 
-                -- Syntax highlighting
-                highlight = {
-                    enable = true,
-                    additional_vim_regex_highlighting = false,
-                },
+                    local function start()
+                        if pcall(vim.treesitter.start, args.buf, lang) then
+                            vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+                        end
+                    end
 
-                -- Indentation
-                indent = {
-                    enable = true,
-                },
-
-                -- Incremental selection to expand/shrink code selection based on code semantics
-                incremental_selection = {
-                    enable = true,
-                    keymaps = {
-                        init_selection = "<C-Space>",
-                        node_incremental = "<C-Space>",
-                        scope_incremental = "<C-e>",
-                        node_decremental = "<C-s>",
-                    },
-                },
+                    if vim.list_contains(ts.get_installed(), lang) then
+                        start()
+                    elseif vim.list_contains(ts.get_available(), lang) then
+                        -- Same as the old auto_install = true
+                        ts.install(lang):await(function()
+                            vim.schedule(function()
+                                if vim.api.nvim_buf_is_valid(args.buf) then
+                                    start()
+                                end
+                            end)
+                        end)
+                    end
+                end,
             })
         end,
     },

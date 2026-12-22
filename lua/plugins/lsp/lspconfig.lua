@@ -143,6 +143,21 @@ return {
             filetypes = { "markdown" }
         })
 
+        -- C#: Roslyn (started by roslyn.nvim in lua/plugins/dotnet.lua)
+        lsp.config("roslyn", {
+            capabilities = capabilities,
+            on_attach = function(client, bufnr)
+                on_attach(client, bufnr)
+                -- Format C# files on save
+                vim.api.nvim_create_autocmd("BufWritePre", {
+                    buffer = bufnr,
+                    callback = function()
+                        vim.lsp.buf.format({ async = false })
+                    end,
+                })
+            end,
+        })
+
         -- Finally, let Mason handle enabling installed servers
         require("mason-lspconfig").setup({
             ensure_installed = {}, -- already in your mason-lspconfig.lua

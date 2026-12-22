@@ -128,6 +128,7 @@ return {
                 { "<leader>g", group = "git" },
                 { "<leader>f", group = "file" },
                 { "<leader>l", group = "lsp" },
+                { "<leader>a", group = "ai (claude)" },
             })
         end,
     }
