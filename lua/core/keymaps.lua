@@ -40,3 +40,14 @@ keymap.set({ "n", "v" }, "<leader>d", [["_dP]])
 -- Search and replace
 -- (global for word under cursor)
 keymap.set("n", "<leader>s", [[:%s/\<<C-r><C-w>\>/<C-r><C-w>/gI<Left><Left><Left>]])
+
+-- Buffers
+keymap.set("n", "<S-l>", ":bnext<CR>", opts)      -- next buffer
+keymap.set("n", "<S-h>", ":bprevious<CR>", opts)  -- previous buffer
+keymap.set("n", "<leader>x", ":bdelete<CR>", opts) -- close buffer
+
+-- Resize splits
+keymap.set("n", "<C-Up>", ":resize +2<CR>", opts)
+keymap.set("n", "<C-Down>", ":resize -2<CR>", opts)
+keymap.set("n", "<C-Left>", ":vertical resize -2<CR>", opts)
+keymap.set("n", "<C-Right>", ":vertical resize +2<CR>", opts)
